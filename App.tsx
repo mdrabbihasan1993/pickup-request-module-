@@ -15,6 +15,8 @@ import {
   XCircle,
   Zap,
   MessageSquareWarning,
+  Phone,
+  User,
   Trash2
 } from 'lucide-react';
 import { Shipment } from './types';
@@ -42,8 +44,8 @@ const App = () => {
   // Mock Data
   const [shipments] = useState<Shipment[]>([
     { id: 'PU-8821', service: 'Regular', items: 3, weight: '12.5kg', status: 'Pending', date: '2023-10-25 09:00', location: 'Main Warehouse' },
-    { id: 'PU-8825', service: 'Express', items: 1, weight: '2.0kg', status: 'Accepted', date: '2023-10-24 14:30', location: 'Outlet B' },
-    { id: 'PU-8829', service: 'Regular', items: 5, weight: '45.0kg', status: 'Completed', date: '2023-10-23 11:15', location: 'Main Warehouse' },
+    { id: 'PU-8825', service: 'Express', items: 1, weight: '2.0kg', status: 'Accepted', date: '2023-10-24 14:30', location: 'Outlet B', riderName: 'John Doe', riderNumber: '+1 234 567 890' },
+    { id: 'PU-8829', service: 'Regular', items: 5, weight: '45.0kg', status: 'Completed', date: '2023-10-23 11:15', location: 'Main Warehouse', riderName: 'Sarah Smith', riderNumber: '+1 987 654 321' },
     { id: 'PU-8832', service: 'Regular', items: 2, weight: '5.5kg', status: 'Pending', date: '2023-10-25 10:45', location: 'Outlet A' },
     { id: 'PU-8835', service: 'Express', items: 4, weight: '18.2kg', status: 'Declined', date: '2023-10-25 11:20', location: 'Main Warehouse' },
   ]);
@@ -164,7 +166,7 @@ const App = () => {
                   </div>
 
                   <div className="overflow-x-auto">
-                    <table className="w-full text-left min-w-[900px]">
+                    <table className="w-full text-left min-w-[1000px]">
                       <thead>
                         <tr className="bg-slate-50/80 text-[#1a3762] text-[10px] font-black uppercase tracking-widest">
                           <th className="px-6 py-5">Request ID</th>
@@ -172,6 +174,7 @@ const App = () => {
                           <th className="px-6 py-5">Pickup Address</th>
                           <th className="px-6 py-5">Specs</th>
                           <th className="px-6 py-5">Status</th>
+                          <th className="px-6 py-5">Rider Info</th>
                           <th className="px-6 py-5">Schedule</th>
                           <th className="px-6 py-5"></th>
                         </tr>
@@ -206,6 +209,22 @@ const App = () => {
                               </span>
                             </td>
                             <td className="px-6 py-5">
+                              {shipment.riderName ? (
+                                <div className="space-y-1">
+                                  <div className="flex items-center gap-2 text-sm font-bold text-[#1a3762]">
+                                    <User size={14} className="text-slate-400" />
+                                    {shipment.riderName}
+                                  </div>
+                                  <div className="flex items-center gap-2 text-[10px] font-bold text-slate-400">
+                                    <Phone size={12} />
+                                    {shipment.riderNumber}
+                                  </div>
+                                </div>
+                              ) : (
+                                <span className="text-[10px] font-bold text-slate-300 italic uppercase tracking-wider">Unassigned</span>
+                              )}
+                            </td>
+                            <td className="px-6 py-5">
                               <div className="text-xs font-bold text-slate-700">{shipment.date.split(' ')[0]}</div>
                               <div className="text-[10px] text-slate-400 font-medium">{shipment.date.split(' ')[1]}</div>
                             </td>
@@ -231,8 +250,13 @@ const App = () => {
                                       <MessageSquareWarning size={16} className="text-slate-400" /> Complain
                                     </button>
                                     <button 
-                                      onClick={() => handleCancel(shipment.id)}
-                                      className="w-full px-4 py-2.5 text-left text-sm font-bold text-rose-600 hover:bg-rose-50 flex items-center gap-3 transition-colors"
+                                      onClick={() => shipment.status !== 'Completed' && handleCancel(shipment.id)}
+                                      disabled={shipment.status === 'Completed'}
+                                      className={`w-full px-4 py-2.5 text-left text-sm font-bold flex items-center gap-3 transition-colors ${
+                                        shipment.status === 'Completed' 
+                                        ? 'text-slate-300 cursor-not-allowed opacity-50' 
+                                        : 'text-rose-600 hover:bg-rose-50'
+                                      }`}
                                     >
                                       <XCircle size={16} /> Cancel Request
                                     </button>

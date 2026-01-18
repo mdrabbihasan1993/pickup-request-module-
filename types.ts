@@ -1,4 +1,3 @@
-
 export type Status = 'Pending' | 'Accepted' | 'Completed' | 'Declined';
 export type ServiceType = 'Regular' | 'Express';
 
@@ -11,6 +10,8 @@ export interface Shipment {
   date: string;
   location: string;
   recipient?: string;
+  riderName?: string;
+  riderNumber?: string;
 }
 
 export interface StatItem {
